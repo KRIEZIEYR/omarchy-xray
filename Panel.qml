@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "model/Xray.js" as Model
 
@@ -423,15 +424,15 @@ Panel {
     xray.toggleConnection(root.lastNodeKey)
   }
 
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color dim: Qt.darker(foreground, 1.4)   // the kit's secondary grey
   // A monochrome theme's "red" is a grey close to `dim`: errors then use the
   // brightest colour so they never read as secondary text.
   readonly property color errorColor: urgent.hslSaturation < 0.2 ? foreground : urgent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property color hoverFill: bar ? Style.hoverFillFor(bar.foreground, Color.accent) : "transparent"
-  readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Color.accent) : "transparent"
+  readonly property color hoverFill: bar ? Style.hoverFillFor(bar.foreground, Commons.Color.accent) : "transparent"
+  readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Commons.Color.accent) : "transparent"
 
   // "Connected" uses the theme's own green (colors.toml). A monochrome theme's
   // "green" is just another grey (often the secondary text grey itself), so
@@ -439,7 +440,7 @@ Panel {
   // fill carries the state either way.
   property color onColor: foreground
   function onColorFor(hex) {
-    var c = hex ? Qt.color(hex) : Color.accent
+    var c = hex ? Qt.color(hex) : Commons.Color.accent
     return c.hslSaturation < 0.2 ? foreground : c
   }
   // Where the connection is heading: the switch flips and the shield fills at
@@ -460,7 +461,7 @@ Panel {
 
   FileView {
     id: themeColors
-    path: Color.currentThemePath + "/colors.toml"
+    path: Commons.Color.currentThemePath + "/colors.toml"
     watchChanges: true
     onFileChanged: reload()
     onLoaded: {
@@ -471,7 +472,7 @@ Panel {
 
   // Theme switches swap the directory behind the path; follow the shell.
   Connections {
-    target: Color
+    target: Commons.Color
     function onAccentChanged() { themeColors.reload() }
   }
 
@@ -2113,10 +2114,10 @@ Panel {
     rightPadding: Style.space(8)
     background: BorderSurface {
       radius: Style.cornerRadius
-      color: rowField.activeFocus ? Style.focusFillFor(root.foreground, Color.accent)
-           : rowField.hovered ? Style.hoverFillFor(root.foreground, Color.accent) : "transparent"
-      borderSpec: rowField.activeFocus ? Border.controlSpec("focus", root.foreground, Color.accent)
-                : rowField.hovered ? Border.controlSpec("hover-cursor", root.foreground, Color.accent)
+      color: rowField.activeFocus ? Style.focusFillFor(root.foreground, Commons.Color.accent)
+           : rowField.hovered ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : "transparent"
+      borderSpec: rowField.activeFocus ? Border.controlSpec("focus", root.foreground, Commons.Color.accent)
+                : rowField.hovered ? Border.controlSpec("hover-cursor", root.foreground, Commons.Color.accent)
                 : Border.none()
 
       Text {
@@ -2187,11 +2188,11 @@ Panel {
     // the kit field shows no cursor ring: a hovered border marks the keyboard spot
     background: BorderSurface {
       radius: Style.cornerRadius
-      color: ff.activeFocus ? Style.focusFillFor(root.foreground, Color.accent) : "transparent"
-      borderSpec: ff.activeFocus ? Border.controlSpec("focus", root.foreground, Color.accent)
+      color: ff.activeFocus ? Style.focusFillFor(root.foreground, Commons.Color.accent) : "transparent"
+      borderSpec: ff.activeFocus ? Border.controlSpec("focus", root.foreground, Commons.Color.accent)
                 : ff.hovered || (root.cursorRow === "fragopts" && root.chipIndex === ff.col)
-                  ? Border.controlSpec("hover-cursor", root.foreground, Color.accent)
-                  : Border.controlSpec("normal", root.foreground, Color.accent)
+                  ? Border.controlSpec("hover-cursor", root.foreground, Commons.Color.accent)
+                  : Border.controlSpec("normal", root.foreground, Commons.Color.accent)
     }
     Keys.onPressed: function(event) {
       if (event.key === Qt.Key_Escape) {
