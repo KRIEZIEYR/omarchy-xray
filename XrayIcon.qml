@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 /*
@@ -11,7 +12,7 @@ Item {
   id: root
 
   property real iconSize: Style.font.icon
-  property color color: Color.foreground
+  property color color: Commons.Color.foreground
   property bool warning: false
   // Connected state by shape, not hue: a solid tunnel with its inner arches
   // cut out stays distinct in monochrome themes where "on" and "off" share a grey.
@@ -20,7 +21,7 @@ Item {
   property bool half: false
   // bar size: two arches, outer and one inner (three blur together)
   property bool simple: false
-  property color badgeColor: Color.urgent
+  property color badgeColor: Commons.Color.urgent
 
   width: iconSize
   height: iconSize
@@ -93,12 +94,12 @@ Item {
     color: root.badgeColor
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    borderSpec: Border.flat(Color.popups.background, 1)
+    borderSpec: Border.flat(Commons.Color.popups.background, 1)
 
     Text {
       anchors.centerIn: parent
       text: "!"
-      color: Color.background
+      color: Commons.Color.background
       font.family: Style.font.family
       font.pixelSize: Math.max(6, parent.height * 0.72)
       font.bold: true
