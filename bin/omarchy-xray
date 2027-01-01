@@ -1280,6 +1280,29 @@ def scrub_ob(ob):
     return ob
 
 
+def _flatten_ob(ob):
+    """Xray 26.12 removed settings.vnext and settings.servers: the server and
+    its first user must sit flat in settings. Converts old-shape outbounds
+    (parsed or imported before the change) in place."""
+    st = ob.get("settings")
+    if not isinstance(st, dict):
+        return ob
+    for key in ("vnext", "servers"):
+        lst = st.get(key)
+        if not (isinstance(lst, list) and lst and isinstance(lst[0], dict)):
+            continue
+        flat = dict(lst[0])
+        users = flat.pop("users", None)
+        if isinstance(users, list) and users and isinstance(users[0], dict):
+            u = dict(users[0])
+            uid = u.get("id")
+            if isinstance(uid, list) and uid and isinstance(uid[0], dict):
+                u["id"] = uid[0].get("id")     # multi-user form: keep the first
+            flat.update(u)
+        ob["settings"] = flat
+    return ob
+
+
 def node_from_json_config(cfg):
     """One entry of an Xray-JSON subscription -> node (its proxy outbound)."""
     obs = cfg.get("outbounds") if isinstance(cfg, dict) else None
@@ -1381,7 +1404,7 @@ def core_filter(nodes, skipped):
     def conf_for(group):
         obs = []
         for i, n in enumerate(group):
-            ob = scrub_ob(copy.deepcopy(n["ob"]))
+            ob = _flatten_ob(scrub_ob(copy.deepcopy(n["ob"])))
             ob["tag"] = "t%d" % i
             obs.append(ob)
         return {"log": {"loglevel": "none"}, "outbounds": obs}
@@ -1572,6 +1595,7 @@ def auto_members(st):
 
 def node_outbound(n, tag, mode, patch=None, iface=None):
     ob = scrub_ob(copy.deepcopy(n["ob"]))   # also nodes stored before the scrub
+    ob = _flatten_ob(ob)
     ob["tag"] = tag
     if patch:
         deep_merge(ob, patch)
